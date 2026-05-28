@@ -1,0 +1,54 @@
+{
+  "home": {
+    "title": "S21_MAZE",
+    "maze": "Maze",
+    "loadFromFile": "Load from file",
+    "generate": "Generate",
+    "generateOnly": "Generate",
+    "generateAndSave": "Generate and save",
+    "generationSection": "Maze generation:",
+    "width": "Width",
+    "height": "Height",
+    "generateSize": "Generate {{x}}x{{y}}",
+    "back": "Back",
+    "fileSection": "Load from file:",
+    "selectFile": "Select file",
+    "loadMaze": "Load maze",
+    "cave": "Caves"
+  },
+  "maze": {
+    "title": "Maze Page",
+    "source": "Source: {{sourcePath}}",
+    "showSolution": "Show solution",
+    "save": "Save to file",
+    "notLoaded": "Maze is not loaded",
+    "notGenerated": "Maze is not generated"
+  },
+  "cave": {
+    "title": "Cave Page",
+    "generationSection": "Cave generation:",
+    "initialChance": "Initial chance",
+    "birthLimit": "Birth limit",
+    "deathLimit": "Death limit",
+    "stepDelayMs": "Step interval, ms",
+    "generate": "Generate cave",
+    "step": "Step",
+    "startAuto": "Auto mode",
+    "stopAuto": "Pause",
+    "notGenerated": "Cave is not generated."
+  },
+  "header": {
+    "toggleLanguage": "Switch language",
+    "toggleTheme": "Toggle theme"
+  },
+  "errors": {
+    "selectFileFirst": "Select a file first",
+    "fileLoadFailed": "Failed to load file",
+    "invalidJson": "The file contains invalid JSON",
+    "invalidMazeShape": "Invalid maze structure",
+    "mazeGenerateFailed": "Failed to generate maze",
+    "mazeSolveFailed": "Failed to solve the maze",
+    "caveGenerateFailed": "Failed to generate cave",
+    "caveStepFailed": "Failed to process cave step"
+  }
+}

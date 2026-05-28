@@ -1,0 +1,54 @@
+{
+  "home": {
+    "title": "S21_MAZE",
+    "maze": "Лабиринт",
+    "loadFromFile": "Загрузить из файла",
+    "generate": "Сгенерировать лабиринт",
+    "generateOnly": "Сгенерировать лабиринт",
+    "generateAndSave": "Сгенерировать и сохранить лабиринт",
+    "generationSection": "Генерация лабиринта:",
+    "width": "Ширина",
+    "height": "Высота",
+    "generateSize": "Сгенерировать {{x}}x{{y}}",
+    "back": "Назад",
+    "fileSection": "Загрузка из файла:",
+    "selectFile": "Выберите файл",
+    "loadMaze": "Загрузить лабиринт",
+    "cave": "Пещеры"
+  },
+  "maze": {
+    "title": "Лабиринт",
+    "source": "Источник: {{sourcePath}}",
+    "showSolution": "Показать решение",
+    "save": "Сохранить в файл",
+    "notLoaded": "Лабиринт не загружен",
+    "notGenerated": "Лабиринт не сгенерирован"
+  },
+  "cave": {
+    "title": "Пещеры",
+    "generationSection": "Генерация пещеры:",
+    "initialChance": "Шанс начальной инициализации",
+    "birthLimit": "Порог рождения",
+    "deathLimit": "Порог смерти",
+    "stepDelayMs": "Интервал шага, мс",
+    "generate": "Сгенерировать пещеру",
+    "step": "Сделать шаг",
+    "startAuto": "Авто режим",
+    "stopAuto": "Пауза",
+    "notGenerated": "Пещера не сгенерирована"
+  },
+  "header": {
+    "toggleLanguage": "Сменить язык",
+    "toggleTheme": "Сменить тему"
+  },
+  "errors": {
+    "selectFileFirst": "Сначала выберите файл",
+    "fileLoadFailed": "Не удалось загрузить файл",
+    "invalidJson": "Файл содержит некорректный JSON",
+    "invalidMazeShape": "Некорректная структура лабиринта",
+    "mazeGenerateFailed": "Не удалось сгенерировать лабиринт",
+    "mazeSolveFailed": "Не удалось построить решение лабиринта",
+    "caveGenerateFailed": "Не удалось сгенерировать пещеру",
+    "caveStepFailed": "Не удалось выполнить шаг пещеры"
+  }
+}
