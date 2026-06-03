@@ -1,9 +1,9 @@
 {
   "home": {
-    "title": "S21_MAZE",
+    "title": "S21_Maze",
     "maze": "Лабиринт",
     "loadFromFile": "Загрузить из файла",
-    "generate": "Сгенерировать лабиринт",
+    "generate": "Сгенерировать",
     "generateOnly": "Сгенерировать лабиринт",
     "generateAndSave": "Сгенерировать и сохранить лабиринт",
     "generationSection": "Генерация лабиринта:",
@@ -13,7 +13,7 @@
     "back": "Назад",
     "fileSection": "Загрузка из файла:",
     "selectFile": "Выберите файл",
-    "loadMaze": "Загрузить лабиринт",
+    "loadMaze": "Загрузить",
     "cave": "Пещеры"
   },
   "maze": {

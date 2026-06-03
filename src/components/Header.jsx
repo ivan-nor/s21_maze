@@ -1,5 +1,11 @@
-import {ActionIcon, Anchor, Container, Group, Paper} from '@mantine/core';
-import {useMantineColorScheme} from '@mantine/core';
+import {
+  ActionIcon,
+  Anchor,
+  Container,
+  Group,
+  Paper,
+  useMantineColorScheme,
+} from '@mantine/core';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 
@@ -16,7 +22,7 @@ function Header() {
   };
 
   return (
-    <Container component="div" size="xl" mt={0} px={0}>
+    <Container component="div" size="xl" mt={0}>
       <Paper
         withBorder
         p="md"
@@ -28,15 +34,8 @@ function Header() {
           },
         }}
       >
-        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-          <Anchor
-            component={Link}
-            to="/"
-            c="inherit"
-            td="none"
-            fw={700}
-            fz={{base: 'md', sm: 'lg'}}
-          >
+        <Group justify="space-between">
+          <Anchor component={Link} to="/" c="inherit" td="none" fw={700}>
             {t('home.title')}
           </Anchor>
           <Group gap="xs">

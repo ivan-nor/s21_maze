@@ -1,21 +1,32 @@
 import {useEffect, useState} from 'react';
 import {
+  Box,
   Button,
   Container,
   Group,
   NumberInput,
+  SimpleGrid,
   Stack,
-  Text,
-  Title,
 } from '@mantine/core';
 import {useTranslation} from 'react-i18next';
 import Cave from '../components/Cave';
-import SizeInputs from '../components/SizeInputs';
+import FormError from '../components/FormError';
+import PageHeader from '../components/PageHeader';
+import {selectInputOnFocus} from '../components/SizeInputs';
 import {useAppConfig} from '../context/AppConfigContext';
 import getRandomCave from '../model/caveGenerator';
 import doCaveStep from '../model/caveStep';
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const caveParamInputStyles = {
+  root: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  wrapper: {
+    marginTop: 'auto',
+  },
+};
 
 function CavePage() {
   const {t} = useTranslation();
@@ -39,23 +50,31 @@ function CavePage() {
   const [deathLimit, setDeathLimit] = useState(defaultDeathLimit);
   const [stepDelayMs, setStepDelayMs] = useState(defaultDelay);
   const [isAutoRunning, setIsAutoRunning] = useState(false);
-  const [hasTriedGenerate, setHasTriedGenerate] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleGenerate = () => {
-    setHasTriedGenerate(true);
+    setError(null);
+
     try {
       setCave(getRandomCave(size.x, size.y, bornChancePercent / 100));
       setIsAutoRunning(false);
-    } catch {}
+    } catch {
+      setError('errors.caveGenerateFailed');
+    }
   };
 
   const handleStep = () => {
     if (!cave) {
       return;
     }
+
+    setError(null);
+
     try {
       setCave(doCaveStep(cave, birthLimit, deathLimit));
-    } catch {}
+    } catch {
+      setError('errors.caveStepFailed');
+    }
   };
 
   useEffect(() => {
@@ -71,6 +90,8 @@ function CavePage() {
         try {
           return doCaveStep(prevCave, birthLimit, deathLimit);
         } catch {
+          setError('errors.caveStepFailed');
+          setIsAutoRunning(false);
           return prevCave;
         }
       });
@@ -79,89 +100,94 @@ function CavePage() {
     return () => clearInterval(intervalId);
   }, [isAutoRunning, cave, birthLimit, deathLimit, stepDelayMs]);
 
+  useEffect(() => {
+    setError(null);
+  }, [cave]);
+
   return (
     <Container size="xl" py="xl" px={0}>
       <Stack align="center">
-        <Title order={1}>{t('cave.title')}</Title>
-        <Text>{t('cave.generationSection')}</Text>
-        <SizeInputs
-          width={size.x}
-          height={size.y}
-          min={minSize}
-          max={maxSize}
-          onWidthChange={(value) =>
-            setSize({...size, x: Number(value) || defaultSize})
-          }
-          onHeightChange={(value) =>
-            setSize({...size, y: Number(value) || defaultSize})
-          }
-          widthLabel={t('home.width')}
-          heightLabel={t('home.height')}
-        />
-        <Group>
-          <NumberInput
-            label={t('cave.initialChance')}
-            min={0}
-            max={100}
-            step={1}
-            clampBehavior="strict"
-            suffix="%"
-            value={bornChancePercent}
-            onChange={(value) => {
-              const parsedValue = Number(value);
-              setBornChancePercent(clamp(
-                  Number.isFinite(parsedValue) ?
-                    parsedValue :
-                    defaultBornChance * 100,
-                  0,
-                  100,
-              ));
-            }}
-          />
-        </Group>
-        <Group>
-          <NumberInput
-            label={t('cave.birthLimit')}
-            min={0}
-            max={7}
-            clampBehavior="strict"
-            value={birthLimit}
-            onChange={(value) => setBirthLimit(clamp(
-                Number(value) || defaultBirthLimit,
-                0,
-                7,
-            ))}
-          />
-          <NumberInput
-            label={t('cave.deathLimit')}
-            min={0}
-            max={7}
-            clampBehavior="strict"
-            value={deathLimit}
-            onChange={(value) => setDeathLimit(clamp(
-                Number(value) || defaultDeathLimit,
-                0,
-                7,
-            ))}
-          />
-        </Group>
-        <Group>
-          <NumberInput
-            label={t('cave.stepDelayMs')}
-            min={50}
-            max={10000}
-            clampBehavior="strict"
-            value={stepDelayMs}
-            onChange={(value) =>
-              setStepDelayMs(clamp(
-                  Number(value) || defaultDelay,
-                  50,
-                  10000,
-              ))
-            }
-          />
-        </Group>
-        <Group>
+        <PageHeader title={t('cave.title')} />
+
+        <SimpleGrid
+          cols={{base: 2, md: 6}}
+          spacing="md"
+          w="100%"
+          maw={960}
+          px="md"
+          styles={{container: {alignItems: 'stretch'}}}
+        >
+          <Box h="100%">
+            <NumberInput
+              label={t('home.width')}
+              min={minSize}
+              max={maxSize}
+              value={size.x}
+              onChange={(value) => setSize((prev) => ({...prev, x: value}))}
+              onFocus={selectInputOnFocus}
+              styles={caveParamInputStyles}
+            />
+          </Box>
+          <Box h="100%">
+            <NumberInput
+              label={t('home.height')}
+              min={minSize}
+              max={maxSize}
+              value={size.y}
+              onChange={(value) => setSize((prev) => ({...prev, y: value}))}
+              onFocus={selectInputOnFocus}
+              styles={caveParamInputStyles}
+            />
+          </Box>
+          <Box h="100%">
+            <NumberInput
+              label={t('cave.birthLimit')}
+              min={0}
+              max={7}
+              value={birthLimit}
+              onChange={setBirthLimit}
+              onFocus={selectInputOnFocus}
+              styles={caveParamInputStyles}
+            />
+          </Box>
+          <Box h="100%">
+            <NumberInput
+              label={t('cave.deathLimit')}
+              min={0}
+              max={7}
+              value={deathLimit}
+              onChange={setDeathLimit}
+              onFocus={selectInputOnFocus}
+              styles={caveParamInputStyles}
+            />
+          </Box>
+          <Box h="100%">
+            <NumberInput
+              label={t('cave.initialChance')}
+              min={0}
+              max={100}
+              step={1}
+              suffix="%"
+              value={bornChancePercent}
+              onChange={setBornChancePercent}
+              onFocus={selectInputOnFocus}
+              styles={caveParamInputStyles}
+            />
+          </Box>
+          <Box h="100%">
+            <NumberInput
+              label={t('cave.stepDelayMs')}
+              min={50}
+              max={10000}
+              value={stepDelayMs}
+              onChange={setStepDelayMs}
+              onFocus={selectInputOnFocus}
+              styles={caveParamInputStyles}
+            />
+          </Box>
+        </SimpleGrid>
+
+        <Group gap="md" justify="center" wrap="wrap">
           <Button onClick={handleGenerate}>{t('cave.generate')}</Button>
           <Button onClick={handleStep} disabled={!cave}>
             {t('cave.step')}
@@ -173,11 +199,9 @@ function CavePage() {
             {isAutoRunning ? t('cave.stopAuto') : t('cave.startAuto')}
           </Button>
         </Group>
-        {!cave && hasTriedGenerate && (
-          <Text c="dimmed" role="status">
-            {t('cave.notGenerated')}
-          </Text>
-        )}
+
+        <FormError messageKey={error} />
+
         <Cave cave={cave} />
       </Stack>
     </Container>

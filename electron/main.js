@@ -9,6 +9,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
     height: 900,
+    title: 'S21_Maze',
   });
 
   if (process.env.VITE_DEV_SERVER_URL) {

@@ -1,5 +1,3 @@
-SHELL := /bin/sh
-
 INSTALL_PATH := ./install
 
 all: clean build test

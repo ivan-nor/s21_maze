@@ -4,7 +4,7 @@ function Footer() {
   const {colorScheme} = useMantineColorScheme();
 
   return (
-    <Container size="xl" mb={0} px={0}>
+    <Container size="xl" mb={0}>
       <Paper
         withBorder
         p="md"

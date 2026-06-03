@@ -1,6 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {Box, useMantineColorScheme} from '@mantine/core';
 import {useAppConfig} from '../context/AppConfigContext';
+const canvasScrollStyle = {
+  width: '100%',
+  minWidth: 0,
+  overflow: 'auto',
+  WebkitOverflowScrolling: 'touch',
+};
 
 function Maze({
   maze,
@@ -14,7 +20,13 @@ function Maze({
   const {colorScheme} = useMantineColorScheme();
   const {
     canvas: {size: CANVAS_SIZE},
-    colors: {background, walls, solution: solutionColor},
+    colors: {
+      background,
+      walls,
+      solution: solutionColor,
+      markers,
+      hover,
+    },
   } = useAppConfig();
   const canvasRef = useRef(null);
   const [hoverCell, setHoverCell] = useState(null);
@@ -99,6 +111,7 @@ function Maze({
           wallPath.lineTo(drawX1, drawY);
         }
 
+        // рисуем решение
         if (solved && solution?.[y]?.[x] === 1) {
           const rightIsSolution =
             x + 1 < sizeX && solution?.[y]?.[x + 1] === 1;
@@ -118,6 +131,7 @@ function Maze({
       }
     }
 
+    // рисуем решение
     if (solved) {
       ctx.strokeStyle = solutionColor;
       ctx.lineWidth = 1;
@@ -126,6 +140,7 @@ function Maze({
       ctx.stroke(solutionPath);
     }
 
+    // рисуем hover-эффект над клеткой
     if (hoverCell) {
       const hoverX = (hoverCell.x + 0.5) * cellWidth;
       const hoverY = (hoverCell.y + 0.5) * cellHeight;
@@ -133,12 +148,10 @@ function Maze({
       const maxRadiusInsideCell = Math.max(2, cellMinSide / 2 - 1);
       const hoverRadius = Math.max(2, maxRadiusInsideCell * 0.58);
       const blurRadius = Math.max(1, maxRadiusInsideCell - hoverRadius);
-      const innerColor = colorScheme === 'dark' ?
-        'rgba(255, 255, 255, 0.22)' :
-        'rgba(0, 0, 0, 0.18)';
-      const outerColor = colorScheme === 'dark' ?
-        'rgba(255, 255, 255, 0)' :
-        'rgba(0, 0, 0, 0)';
+      const innerColor =
+        colorScheme === 'dark' ? hover.inner.dark : hover.inner.light;
+      const outerColor =
+        colorScheme === 'dark' ? hover.outer.dark : hover.outer.light;
       const gradient = ctx.createRadialGradient(
           hoverX,
           hoverY,
@@ -160,15 +173,15 @@ function Maze({
         if (!point) return;
         const markerX = (point.x + 0.5) * cellWidth;
         const markerY = (point.y + 0.5) * cellHeight;
-        const markerRadius = Math.max(2, Math.min(cellWidth, cellHeight) * 0.18);
+        const markerRad = Math.max(2, Math.min(cellWidth, cellHeight) * 0.18);
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(markerX, markerY, markerRadius, 0, Math.PI * 2);
+        ctx.arc(markerX, markerY, markerRad, 0, Math.PI * 2);
         ctx.fill();
       };
 
-      drawPointMarker(startPoint, '#2f9e44');
-      drawPointMarker(finishPoint, '#e03131');
+      drawPointMarker(startPoint, markers.start);
+      drawPointMarker(finishPoint, markers.finish);
     }
 
     ctx.strokeStyle = colorScheme === 'dark' ? walls.dark : walls.light;
@@ -182,6 +195,8 @@ function Maze({
     background,
     walls,
     solutionColor,
+    markers,
+    hover,
     startPoint,
     finishPoint,
     showPointMarkers,
@@ -229,18 +244,21 @@ function Maze({
   if (!maze) return null;
 
   return (
-    <Box
-      component="canvas"
-      ref={canvasRef}
-      width={CANVAS_SIZE}
-      height={CANVAS_SIZE}
-      w={CANVAS_SIZE}
-      h={CANVAS_SIZE}
-      style={{cursor: 'pointer'}}
-      onClick={handleCanvasClick}
-      onMouseMove={handleCanvasMouseMove}
-      onMouseLeave={handleCanvasMouseLeave}
-    />
+    <div style={canvasScrollStyle}>
+      <Box
+        component="canvas"
+        ref={canvasRef}
+        width={CANVAS_SIZE}
+        height={CANVAS_SIZE}
+        w={CANVAS_SIZE}
+        h={CANVAS_SIZE}
+        mx="auto"
+        style={{display: 'block', cursor: 'pointer'}}
+        onClick={handleCanvasClick}
+        onMouseMove={handleCanvasMouseMove}
+        onMouseLeave={handleCanvasMouseLeave}
+      />
+    </div>
   );
 }
 

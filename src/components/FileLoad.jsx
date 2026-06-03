@@ -9,17 +9,18 @@ function FileLoad({
   placeholder,
 }) {
   return (
-    <Group align="flex-end" justify="center" wrap="nowrap" w="100%">
+    <Group align="flex-end" justify="center" gap="md" wrap="wrap" w="100%" maw={500}>
       <FileInput
         accept={accept}
         value={value}
         onChange={onFileChange}
         clearable
         placeholder={placeholder}
-        w="100%"
-        maw={500}
+        style={{flex: '1 1 12rem', minWidth: '12rem', maxWidth: '100%'}}
       />
-      <Button onClick={onSubmit}>{submitLabel}</Button>
+      <Button onClick={onSubmit} style={{flexShrink: 0}}>
+        {submitLabel}
+      </Button>
     </Group>
   );
 }

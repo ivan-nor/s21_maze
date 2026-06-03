@@ -1,6 +1,6 @@
 {
   "home": {
-    "title": "S21_MAZE",
+    "title": "S21_Maze",
     "maze": "Maze",
     "loadFromFile": "Load from file",
     "generate": "Generate",
@@ -13,7 +13,7 @@
     "back": "Back",
     "fileSection": "Load from file:",
     "selectFile": "Select file",
-    "loadMaze": "Load maze",
+    "loadMaze": "Load",
     "cave": "Caves"
   },
   "maze": {

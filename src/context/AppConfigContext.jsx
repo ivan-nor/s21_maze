@@ -17,14 +17,28 @@ const appConfig = {
   },
   colors: {
     background: {
-        light: '#fff',
-        dark: '#1a1b1e',
+      light: '#fff',
+      dark: '#1a1b1e',
+    },
+    walls: {
+      light: '#111',
+      dark: '#fff',
+    },
+    solution: 'green',
+    markers: {
+      start: '#2f9e44',
+      finish: '#e03131',
+    },
+    hover: {
+      inner: {
+        light: 'rgba(0, 0, 0, 0.18)',
+        dark: 'rgba(255, 255, 255, 0.22)',
       },
-      walls: {
-        light: '#111',
-        dark: '#fff',
+      outer: {
+        light: 'rgba(0, 0, 0, 0)',
+        dark: 'rgba(255, 255, 255, 0)',
       },
-      solution: 'green',
+    },
   },
   canvas: {
     size: 500,

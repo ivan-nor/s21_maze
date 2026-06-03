@@ -7,12 +7,13 @@ import {
   Stack,
   Tabs,
   Text,
-  Title,
 } from '@mantine/core';
 import {useTranslation} from 'react-i18next';
 import Maze from '../components/Maze';
+import PageHeader from '../components/PageHeader';
 import SizeInputs from '../components/SizeInputs';
 import FileLoad from '../components/FileLoad';
+import FormError from '../components/FormError';
 import {useAppConfig} from '../context/AppConfigContext';
 import getRandomMaze from '../model/mazeGenerator';
 import parseMazeFromText from '../model/mazeParser';
@@ -27,27 +28,26 @@ function MazePage() {
     maze: {defaultSize, minSize, maxSize},
   } = useAppConfig();
   const mode = pathname.endsWith('/load') ? 'load' : 'generate';
+
+  const [error, setError] = useState(null);
+
   const [maze, setMaze] = useState(state?.maze ?? null);
   const [sourcePath, setSourcePath] = useState(state?.sourcePath ?? null);
   const [mazeSize, setMazeSize] = useState({x: defaultSize, y: defaultSize});
+
   const [selectedFile, setSelectedFile] = useState(null);
-  const [solution, setSolution] = useState(null);
-  const [isSolved, setIsSolved] = useState(false);
+
   const [startPoint, setStartPoint] = useState(null);
   const [finishPoint, setFinishPoint] = useState(null);
   const [nextPointToSet, setNextPointToSet] = useState('start');
-  const [hasPointSelection, setHasPointSelection] = useState(false);
-  const [error, setError] = useState(null);
-  const [hasTriedGenerate, setHasTriedGenerate] = useState(false);
-  const [hasTriedLoad, setHasTriedLoad] = useState(false);
+  const [solution, setSolution] = useState(null);
+  const [isSolved, setIsSolved] = useState(false);
 
   const handleGenerate = () => {
-    setHasTriedGenerate(true);
     setError(null);
 
     try {
-      const generatedMaze = getRandomMaze(mazeSize.x, mazeSize.y);
-      setMaze(generatedMaze);
+      setMaze(getRandomMaze(mazeSize.x, mazeSize.y));
       setSourcePath(null);
     } catch {
       setError('errors.mazeGenerateFailed');
@@ -56,12 +56,12 @@ function MazePage() {
 
   const handleFileChange = (file) => {
     setSelectedFile(file ?? null);
-    setHasTriedLoad(false);
     setError(null);
   };
 
   const handleLoadFromFile = async () => {
-    setHasTriedLoad(true);
+    setError(null);
+
     if (!selectedFile) {
       setError('errors.selectFileFirst');
       return;
@@ -74,47 +74,30 @@ function MazePage() {
       setSourcePath(selectedFile.name);
       setError(null);
       navigate('/maze/generate');
-    } catch (error) {
-      const message = error instanceof Error ? error.message.toLowerCase() : '';
-      if (message.includes('json')) {
-        setError('errors.invalidJson');
-        return;
-      }
-      if (message.includes('maze') || message.includes('structure')) {
-        setError('errors.invalidMazeShape');
-        return;
-      }
+    } catch {
       setError('errors.fileLoadFailed');
     }
   };
 
   useEffect(() => {
-    if (!maze) {
-      setStartPoint(null);
-      setFinishPoint(null);
-      setNextPointToSet('start');
-      return;
-    }
-
-    setStartPoint({x: 0, y: 0});
-    setFinishPoint({x: maze.sizeX - 1, y: maze.sizeY - 1});
+    setError(null);
+    setStartPoint(null);
+    setFinishPoint(null);
     setNextPointToSet('start');
-    setHasPointSelection(false);
+    setSolution(null);
+    setIsSolved(false);
   }, [maze]);
 
   useEffect(() => {
     if (!maze || !startPoint || !finishPoint) {
       setSolution(null);
       setIsSolved(false);
-      if (maze && hasPointSelection) {
-        setError(null);
-      }
+      setError(null);
       return;
     }
 
     try {
-      const solvedPath = solveMaze(maze, startPoint, finishPoint);
-      setSolution(solvedPath);
+      setSolution(solveMaze(maze, startPoint, finishPoint));
       setError(null);
     } catch {
       setSolution(null);
@@ -127,18 +110,11 @@ function MazePage() {
       return;
     }
 
-    if (!hasPointSelection) {
-      setHasPointSelection(true);
+    if (!startPoint || nextPointToSet === 'start') {
       setStartPoint(point);
       setFinishPoint(null);
       setNextPointToSet('finish');
-      return;
-    }
-
-    if (nextPointToSet === 'start') {
-      setStartPoint(point);
-      setFinishPoint(null);
-      setNextPointToSet('finish');
+      setIsSolved(false);
       return;
     }
 
@@ -149,7 +125,8 @@ function MazePage() {
   return (
     <Container size="xl" py="xl" px={0}>
       <Stack align="center">
-        <Title order={1}>{t('maze.title')}</Title>
+        <PageHeader title={t('maze.title')} />
+
         <Tabs
           value={mode}
           onChange={(value) => {
@@ -165,30 +142,28 @@ function MazePage() {
         </Tabs>
 
         {mode === 'generate' && (
-          <Stack>
+          <Stack align="center">
             <SizeInputs
               width={mazeSize.x}
               height={mazeSize.y}
               min={minSize}
               max={maxSize}
-              onWidthChange={(value) =>
-                setMazeSize({...mazeSize, x: Number(value) || defaultSize})
-              }
-              onHeightChange={(value) =>
-                setMazeSize({...mazeSize, y: Number(value) || defaultSize})
-              }
               widthLabel={t('home.width')}
               heightLabel={t('home.height')}
+              onWidthChange={(value) =>
+                setMazeSize((prev) => ({...prev, x: value}))
+              }
+              onHeightChange={(value) =>
+                setMazeSize((prev) => ({...prev, y: value}))
+              }
             />
             <Button onClick={handleGenerate}>{t('home.generateOnly')}</Button>
-            {!maze && hasTriedGenerate && (
-              <Text c="dimmed">{t('maze.notGenerated')}</Text>
-            )}
+            {!maze && <FormError messageKey={error} />}
           </Stack>
         )}
 
         {mode === 'load' && (
-          <>
+          <Stack align="center" gap="md" w="100%" px="md">
             <FileLoad
               accept=".txt,text/plain"
               value={selectedFile}
@@ -197,51 +172,39 @@ function MazePage() {
               submitLabel={t('home.loadMaze')}
               placeholder={t('home.selectFile')}
             />
-            {error && (
-              <Text c="red" role="alert">
-                {t(error)}
-              </Text>
-            )}
-            {!sourcePath && hasTriedLoad && !!selectedFile && (
-              <Text c="dimmed">{t('maze.notLoaded')}</Text>
-            )}
-          </>
-        )}
-
-        {mode === 'generate' && (
-          <>
-            {maze ? (
-              <>
-                <Checkbox
-                  label={t('maze.showSolution')}
-                  checked={isSolved}
-                  disabled={!solution}
-                  onChange={() => setIsSolved(!isSolved)}
-                />
-                <Maze
-                  maze={maze}
-                  solution={solution}
-                  solved={isSolved}
-                  startPoint={startPoint}
-                  finishPoint={finishPoint}
-                  showPointMarkers={hasPointSelection || isSolved}
-                  onCellClick={handleMazeCellClick}
-                />
-                <Button
-                  onClick={() => saveMaze(maze)}
-                  color="green"
-                  disabled={Boolean(sourcePath)}
-                >
-                  {t('maze.save')}
-                </Button>
-              </>
-            ) : null}
-          </>
-        )}
-
-        {mode === 'load' && (
-          <>
+            <FormError messageKey={error} />
             {sourcePath && <Text>{t('maze.source', {sourcePath})}</Text>}
+          </Stack>
+        )}
+
+        {mode === 'generate' && maze && (
+          <>
+            {sourcePath && (
+              <Text>{t('maze.source', {sourcePath})}</Text>
+            )}
+            <Checkbox
+              label={t('maze.showSolution')}
+              checked={isSolved}
+              disabled={!solution}
+              onChange={() => setIsSolved(!isSolved)}
+            />
+            <FormError messageKey={error} />
+            <Maze
+              maze={maze}
+              solution={solution}
+              solved={isSolved}
+              startPoint={startPoint}
+              finishPoint={finishPoint}
+              showPointMarkers={Boolean(startPoint || finishPoint)}
+              onCellClick={handleMazeCellClick}
+            />
+            <Button
+              onClick={() => saveMaze(maze)}
+              color="green"
+              disabled={Boolean(sourcePath)}
+            >
+              {t('maze.save')}
+            </Button>
           </>
         )}
       </Stack>
